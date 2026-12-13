@@ -35,7 +35,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '24'
+          node-version: '24.22.3'
           cache: pnpm
           package-manager-cache: false
 
@@ -72,34 +72,35 @@ jobs:
       - name: Pack tarball
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/mini-ptc-packages"
-          pnpm pack --pack-destination "$RUNNER_TEMP/mini-ptc-packages"
+          mkdir -p "$RUNNER_TEMP/plugin-packages"
+          pnpm pack --pack-destination "$RUNNER_TEMP/plugin-packages"
 
       - name: Write manifest
         env:
           PACK_VERSION: ${{ steps.read-version.outputs.version }}
-          PACK_DIR: ${{ runner.temp }}/mini-ptc-packages
+          PACK_DIR: ${{ runner.temp }}/plugin-packages
         run: |
           set -euo pipefail
           node --input-type=module <<'EOF'
           import { createHash } from "node:crypto"
           import { existsSync, readFileSync, writeFileSync } from "node:fs"
-          const version = process.env.PACK_VERSION
-          const order = [
-            ["@oh-my-dsh/mini-ptc", "oh-my-dsh-mini-ptc"],
-          ]
-          const packages = []
-          for (const [name, base] of order) {
-            const file = `${base}-${version}.tgz`
-            const path = `${process.env.PACK_DIR}/${file}`
-            if (!existsSync(path)) {
-              throw new Error(`missing tarball: ${path}`)
-            }
-            const sha256 = createHash("sha256")
-              .update(readFileSync(path))
-              .digest("hex")
-            packages.push({ name, file, sha256 })
+          const pkg = JSON.parse(readFileSync("package.json", "utf8"))
+          const version = pkg.version
+          if (process.env.PACK_VERSION !== version) {
+            throw new Error(
+              `package version ${version} does not match expected ${process.env.PACK_VERSION}`
+            )
           }
+          const base = pkg.name.replace(/^@/, "").replace(/\//g, "-")
+          const file = `${base}-${version}.tgz`
+          const path = `${process.env.PACK_DIR}/${file}`
+          if (!existsSync(path)) {
+            throw new Error(`missing tarball: ${path}`)
+          }
+          const sha256 = createHash("sha256")
+            .update(readFileSync(path))
+            .digest("hex")
+          const packages = [{ name: pkg.name, file, sha256 }]
           const manifest = { mode: "release", version, packages }
           writeFileSync(
             `${process.env.PACK_DIR}/manifest.json`,
@@ -111,6 +112,6 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: mini-ptc-packages
-          path: ${{ runner.temp }}/mini-ptc-packages
+          name: plugin-packages
+          path: ${{ runner.temp }}/plugin-packages
           retention-days: 14

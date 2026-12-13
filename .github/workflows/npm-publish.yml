@@ -27,13 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RUN_MODE: ${{ github.event.workflow_run.name }}
-      SOURCE_REPOSITORY_URL: https://github.com/omdsh-dev/mini-ptc
+      SOURCE_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
       SOURCE_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - name: Download build artifacts
         uses: actions/download-artifact@v6
         with:
-          name: mini-ptc-packages
+          name: plugin-packages
           path: packages
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -41,7 +41,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '24'
+          node-version: '24.22.3'
 
       - name: Verify SHA256 and publish tarball
         run: |

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Mini PTC",
-    "description": "Minimal programmatic tool calling: one run transport, runtime help() discovery, and no generated SDK."
+    "title": "DSH Plugin Template",
+    "description": "Standalone Cordis plugin template for DeepSeek Harness."
   }
 }
