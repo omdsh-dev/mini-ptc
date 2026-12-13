@@ -8,7 +8,6 @@
  * @module mini-ptc/bindings
  */
 
-import type { Context } from '@deepseek-ai/cordis'
 import type { ToolSchema } from '@deepseek-ai/dsh-llm'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import type {
@@ -16,13 +15,14 @@ import type {
   PtcJsonValue,
 } from '@deepseek-ai/dsh-ptc-runtime'
 import type {
+  ToolDefinition,
   ToolExecutionInput,
   ToolExecutionResult,
   ToolRunContext,
 } from '@deepseek-ai/dsh-tools'
+import { projectToolSchema } from '@deepseek-ai/dsh-tools'
 import type { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
 
-import type { ResolvedConfig } from './config.ts'
 import { resolveHelp } from './help.ts'
 import type { ToolDoc } from './help.ts'
 import type { PromptStateStore } from './prompt-state.ts'
@@ -80,25 +80,23 @@ function pickHelpBindingName(schemas: readonly ToolSchema[]): string {
   return candidate
 }
 
-/** Collect the live documentation for every visible tool except the transport. */
+/** Collect the live documentation for every binding definition. */
 function buildToolDocs(
-  ctx: Context,
-  scope: object | undefined,
+  definitions: readonly ToolDefinition[],
   transportName: string,
 ): ToolDoc[] {
-  const docs: ToolDoc[] = []
-  for (const schema of ctx.tools.schemas(scope)) {
-    if (schema.name !== transportName) {
-      const definition = ctx.tools.get(schema.name, scope)
-      docs.push({
+  return definitions
+    .filter((definition) => definition.name !== transportName)
+    .map((definition): ToolDoc => {
+      const schema = projectToolSchema(definition, true)
+      return {
         name: schema.name,
         description: schema.description,
         parameters: schema.parameters,
-        output: definition?.output.schema,
-      })
-    }
-  }
-  return docs.toSorted((left, right) => left.name.localeCompare(right.name))
+        output: definition.output.schema,
+      }
+    })
+    .toSorted((left, right) => left.name.localeCompare(right.name))
 }
 
 /**
@@ -154,8 +152,8 @@ type MutableExecutionInput = {
 }
 
 /**
- * Build one nested execution input, carrying the transport's token as the
- * parent so scoped guards can tell program calls from model-direct calls.
+ * Build one nested execution input, carrying the transport's token and host as
+ * the parent so the pipeline treats the call as a program call.
  *
  * @param options - The running transport execution and the nested call.
  * @returns A registry execution input.
@@ -167,7 +165,7 @@ function nestedInput(options: NestedInputOptions): ToolExecutionInput {
     name: schema.name,
     schema,
     arguments: rawArgs,
-    parent: exec.token,
+    parent: { token: exec.token, host: exec.host },
     signal: controller.signal,
   }
   if (exec.rootCallId !== undefined) {
@@ -176,8 +174,8 @@ function nestedInput(options: NestedInputOptions): ToolExecutionInput {
   if (exec.agent !== undefined) {
     input.agent = exec.agent
   }
-  if (exec.toolSet !== undefined) {
-    input.toolSet = exec.toolSet
+  if (exec.toolStep !== undefined) {
+    input.toolStep = exec.toolStep
   }
   return input
 }
@@ -201,13 +199,18 @@ async function dispatchNested(
 
 /** Options accepted by the binding factory. */
 interface BindingOptions {
-  ctx: Context
-  config: ResolvedConfig
+  config: ResolvedLikeConfig
   exec: ToolRunContext
   controller: AbortController
   promptState: PromptStateStore
   pipeline: ToolExecutionPipeline
+  definitions: readonly ToolDefinition[]
   firstProgram: boolean
+}
+
+/** The resolved configuration slice the bindings need. */
+interface ResolvedLikeConfig {
+  toolName: string
 }
 
 /** The constructed namespace plus the tasks and state the caller must commit. */
@@ -222,12 +225,21 @@ interface BindingSet {
 
 /** Build the tools namespace and its help member for one program. */
 function createToolBindings(options: BindingOptions): BindingSet {
-  const { ctx, config, exec, controller, promptState, pipeline, firstProgram } =
-    options
-  const schemas = ctx.tools.schemas(exec.agent)
-  const docs = buildToolDocs(ctx, exec.agent, config.toolName)
+  const {
+    config,
+    exec,
+    controller,
+    promptState,
+    pipeline,
+    definitions,
+    firstProgram,
+  } = options
+  const docs = buildToolDocs(definitions, config.toolName)
   const docsByName = new Map<string, ToolDoc>(
     docs.map((doc) => [doc.name, doc]),
+  )
+  const schemas = definitions.map((definition) =>
+    projectToolSchema(definition, true),
   )
   const helpBindingName = pickHelpBindingName(schemas)
   // oxlint-disable-next-line typescript/no-unsafe-assignment -- A null-prototype namespace is required for exotic tool names.
@@ -331,3 +343,5 @@ export {
   type BindingOptions,
   type BindingSet,
 }
+export { describeFailure, describeSuccess } from './render.ts'
+export type { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'

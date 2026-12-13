@@ -9,63 +9,19 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-compaction'
 /* oxlint-enable import/no-empty-named-blocks, unicorn/require-module-specifiers */
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import type {
-  ToolBatchInput,
-  ToolBatchResult,
-  ToolDefinition,
-  ToolExecutor,
-  ToolModelInput,
-} from '@deepseek-ai/dsh-tools'
-import {
-  ToolExecutionPipeline,
-  executeToolBatch,
-} from '@deepseek-ai/dsh-tools/pipeline'
+import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
 
 import type { PluginConfig } from './config.ts'
 import { resolveConfig } from './config.ts'
 import { PromptStateStore, sessionIdOfScope } from './prompt-state.ts'
 import { renderPrompt } from './prompt.ts'
+import { MiniPtcRegistry } from './registry.ts'
 import { createRunTool } from './transport.ts'
 
-/** Explicit allow result for the monotonic guard's string-or-undefined contract. */
-const ALLOW: string | undefined = undefined
-
-/** Only the transport is visible, so direct batches never dispatch in parallel. */
-const SERIAL_LIMIT = 1
-
-/**
- * Build the tool executor this preset selects.
- *
- * The executor presents only the transport schema, so the model never sees a
- * generated PTC SDK or the other tool schemas, and settles direct batches
- * through the pipeline that also carries nested program dispatch.
- *
- * @param pipeline - Registry pipeline owned by this plugin fiber.
- * @param toolName - The registered transport name.
- * @returns The executor for this preset's scope.
- */
-function createExecutor(
-  pipeline: ToolExecutionPipeline,
-  toolName: string,
-): ToolExecutor {
-  return {
-    describe(tools: readonly ToolDefinition[]): ToolModelInput {
-      return {
-        schemas: tools
-          .filter((tool) => tool.name === toolName)
-          .map((tool) => projectToolSchema(tool, false)),
-      }
-    },
-    async execute(input: ToolBatchInput): Promise<ToolBatchResult> {
-      const settled = await executeToolBatch(
-        input,
-        pipeline,
-        () => SERIAL_LIMIT,
-      )
-      return settled
-    },
-  }
+/** Whether one runtime program format is supported by this transport. */
+function isSupportedFormat(format: string): boolean {
+  return format === 'function-body' || format === 'scoped-repl'
 }
 
 /** Whether one session event completed a compaction without an error. */
@@ -90,20 +46,26 @@ function apply(ctx: Context, config: PluginConfig): void {
       `mini-ptc: requires a TypeScript PTC runtime, got ${JSON.stringify(runtime.language)}`,
     )
   }
-  if (runtime.programFormat !== 'function-body') {
+  const format = runtime.programFormat
+  if (!isSupportedFormat(format)) {
     throw new Error(
-      `mini-ptc: requires a function-body PTC runtime, got ${JSON.stringify(runtime.programFormat)}`,
+      `mini-ptc: requires a function-body or scoped-repl PTC runtime, got ${JSON.stringify(format)}`,
     )
   }
 
-  // One pipeline owns policy, cancellation, and result settlement.
-  // Direct and nested calls share it.
-  // Nested inputs carry the transport token as their parent for the guard.
-  const pipeline = new ToolExecutionPipeline(ctx)
+  /* The root offers only the transport to the model. Every other
+   * registration the scope sees stays reachable inside programs. Nested
+   * lookups read the registry, so each call resolves the definition its
+   * model step declared. */
+  const registry = new MiniPtcRegistry(resolved.toolName)
+  const pipeline = new ToolExecutionPipeline(ctx, {
+    get: (name, scope, toolStep): ToolDefinition | undefined =>
+      registry.binding(name, scope, toolStep),
+  })
 
-  // Present only the transport in this preset's scope.
-  // The selection cannot inherit a deployment-wide PTC executor.
-  ctx.tools.setExecutor(createExecutor(pipeline, resolved.toolName))
+  /* Present only the transport in this preset's scope. This selection cannot
+   * inherit a deployment-wide root registry. */
+  ctx.tools.setRoot(registry)
 
   const promptState = new PromptStateStore()
   ctx.on('session/event', (session, event) => {
@@ -125,9 +87,13 @@ function apply(ctx: Context, config: PluginConfig): void {
     text: (context) => {
       const sessionId = sessionIdOfScope(context.scope)
       if (sessionId === undefined) {
-        return renderPrompt(resolved.toolName, [])
+        return renderPrompt(resolved.toolName, format, [])
       }
-      return renderPrompt(resolved.toolName, promptState.docsFor(sessionId))
+      return renderPrompt(
+        resolved.toolName,
+        format,
+        promptState.docsFor(sessionId),
+      )
     },
   })
 
@@ -143,16 +109,6 @@ function apply(ctx: Context, config: PluginConfig): void {
     return next()
   })
 
-  ctx.tools.guard((exec) => {
-    if (exec.parent !== undefined) {
-      return ALLOW
-    }
-    if (exec.name === resolved.toolName) {
-      return ALLOW
-    }
-    return `only ${resolved.toolName} is callable directly — call tools from inside a ${resolved.toolName} program; help() lists them`
-  })
-
   ctx.tools.register(
     createRunTool({
       ctx,
@@ -160,6 +116,7 @@ function apply(ctx: Context, config: PluginConfig): void {
       runtime,
       promptState,
       pipeline,
+      registry,
     }),
   )
 }

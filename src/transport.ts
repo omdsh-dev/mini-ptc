@@ -1,154 +1,33 @@
 /* oxlint-disable eslint/prefer-template -- Generated strings are assembled from fragments for readability. */
 
 /**
- * The single native-facing transport tool. It executes a TypeScript program in
+ * The single model-facing transport tool. It executes a TypeScript program in
  * the host PTC runtime and formats the result for the model.
  *
  * @module mini-ptc/transport
  */
 
 import type { Context } from '@deepseek-ai/cordis'
-import type {
-  PtcBindingFunction,
-  PtcJsonValue,
-  PtcRunRequest,
-  PtcRunResult,
-  PtcRunSpec,
-  PtcRuntime,
-} from '@deepseek-ai/dsh-ptc-runtime'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
+import type { PtcRunSpec, PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
 
+import type { ToolExecutionPipeline } from './bindings.ts'
 import {
-  ERROR_CLASS,
-  ERROR_MEMBER,
   FIRST_PROGRAM_ONLY_HELP,
-  TOOLS_GLOBAL,
   createToolBindings,
+  describeFailure,
+  describeSuccess,
   renderPrelude,
 } from './bindings.ts'
 import type { ResolvedConfig } from './config.ts'
 import { isOnlyHelpProgram } from './help.ts'
 import type { PromptStateStore } from './prompt-state.ts'
+import { programSyntax } from './prompt.ts'
+import type { MiniPtcRegistry } from './registry.ts'
+import { buildRequest, resolveExecutionContext } from './request.ts'
 
-const JSON_INDENT = 2
-const EMPTY_OUTPUT = '(run completed with no output)'
-const NO_SANDBOX: string | undefined = undefined
-const NO_CWD: string | undefined = undefined
-const NO_POLICY: PtcRunRequest['sandboxPolicy'] = undefined
 const NONE = 0
-
-function renderValue(value: PtcJsonValue): string {
-  return JSON.stringify(value, undefined, JSON_INDENT) ?? '(unrenderable value)'
-}
-
-function renderSandbox(sandbox: PtcRunResult['sandbox']): string | undefined {
-  if (sandbox === undefined) {
-    return NO_SANDBOX
-  }
-  let enforcement = ''
-  if (sandbox.enforcement !== undefined) {
-    enforcement = '; enforcement: ' + sandbox.enforcement
-  }
-  let denied = ''
-  if (sandbox.denied) {
-    denied = '; operation denied'
-  }
-  return 'File sandbox: ' + sandbox.mode + enforcement + denied + '.'
-}
-
-function describeFailure(result: PtcRunResult): string {
-  let logs = ''
-  if (result.logs.length > NONE) {
-    logs = '\nCaptured output:\n' + result.logs.join('\n')
-  }
-  const sandbox = renderSandbox(result.sandbox)
-  let sandboxSuffix = ''
-  if (sandbox !== undefined) {
-    sandboxSuffix = '\n' + sandbox
-  }
-  if (result.error === undefined) {
-    return 'run failed: ' + logs + sandboxSuffix
-  }
-  return (
-    'run failed ('
-    + result.error.kind
-    + '): '
-    + result.error.message
-    + logs
-    + sandboxSuffix
-  )
-}
-
-function describeSuccess(result: PtcRunResult): string {
-  const parts: string[] = []
-  if (result.logs.length > NONE) {
-    parts.push(result.logs.join('\n'))
-  }
-  if (result.value !== undefined) {
-    parts.push(renderValue(result.value))
-  }
-  const sandbox = renderSandbox(result.sandbox)
-  if (sandbox !== undefined) {
-    parts.push(sandbox)
-  }
-  if (parts.length === NONE) {
-    return EMPTY_OUTPUT
-  }
-  return parts.join('\n\n')
-}
-
-/** Options for one request construction. */
-interface RequestOptions {
-  runtime: PtcRuntime
-  config: ResolvedConfig
-  program: string
-  timeoutMs: number | undefined
-  cwd: string | undefined
-  sandboxPolicy: PtcRunRequest['sandboxPolicy']
-  functions: Record<string, PtcBindingFunction>
-  signal: AbortSignal
-}
-
-function buildRequest(options: RequestOptions): PtcRunRequest {
-  const {
-    runtime,
-    config,
-    program,
-    timeoutMs,
-    cwd,
-    sandboxPolicy,
-    functions,
-    signal,
-  } = options
-  const request: PtcRunRequest = {
-    program,
-    bindings: [
-      {
-        global: TOOLS_GLOBAL,
-        functions,
-        errorClass: { name: ERROR_CLASS, memberNameProperty: ERROR_MEMBER },
-      },
-    ],
-    signal,
-  }
-  if (runtime.timeout !== undefined) {
-    request.timeoutMs = Math.min(
-      timeoutMs ?? config.timeoutMs,
-      config.maxTimeoutMs,
-    )
-  }
-  if (cwd !== undefined) {
-    request.cwd = cwd
-  }
-  if (sandboxPolicy !== undefined) {
-    request.sandboxPolicy = sandboxPolicy
-  }
-  return request
-}
 
 /** Host services shared by the transport definition and each program. */
 interface TransportServices {
@@ -157,6 +36,7 @@ interface TransportServices {
   runtime: PtcRuntime
   promptState: PromptStateStore
   pipeline: ToolExecutionPipeline
+  registry: MiniPtcRegistry
 }
 
 /** Options for one program execution. */
@@ -165,53 +45,9 @@ interface ExecuteOptions extends TransportServices {
   exec: ToolRunContext
 }
 
-/** Resolved session directory and file policy for one program. */
-interface ExecutionContext {
-  cwd: string | undefined
-  sandboxPolicy: PtcRunRequest['sandboxPolicy']
-}
-
-/** Read the session directory through the optional host service. */
-async function resolveCwd(
-  directories: WorkingDirectoryService | undefined,
-  exec: ToolRunContext,
-): Promise<string | undefined> {
-  if (directories === undefined || exec.agent === undefined) {
-    return NO_CWD
-  }
-  const cwd = await directories.ensure(exec.agent, exec.signal)
-  return cwd
-}
-
-/** Read the standing file policy through the optional host service. */
-function resolvePolicy(
-  policies: SandboxPolicyService | undefined,
-  exec: ToolRunContext,
-): PtcRunRequest['sandboxPolicy'] {
-  if (policies === undefined) {
-    return NO_POLICY
-  }
-  if (exec.agent === undefined) {
-    return policies.resolve()
-  }
-  return policies.resolve({ session: exec.agent.session })
-}
-
-/** Resolve the calling session's directory and standing sandbox policy. */
-async function resolveExecutionContext(
-  ctx: Context,
-  exec: ToolRunContext,
-): Promise<ExecutionContext> {
-  const directories: WorkingDirectoryService | undefined =
-    ctx.get('workingDirectory')
-  const policies: SandboxPolicyService | undefined = ctx.get('sandboxPolicy')
-  const cwd = await resolveCwd(directories, exec)
-  const sandboxPolicy = resolvePolicy(policies, exec)
-  return { cwd, sandboxPolicy }
-}
-
 async function executeProgram(options: ExecuteOptions): Promise<string> {
-  const { ctx, config, runtime, args, exec, promptState, pipeline } = options
+  const { ctx, config, runtime, args, exec, promptState, pipeline, registry } =
+    options
   const sessionId = exec.agent?.session.id
   const firstProgram =
     sessionId !== undefined && !promptState.hasCalledHelp(sessionId)
@@ -232,12 +68,12 @@ async function executeProgram(options: ExecuteOptions): Promise<string> {
 
   const { cwd, sandboxPolicy } = await resolveExecutionContext(ctx, exec)
   const bindings = createToolBindings({
-    ctx,
     config,
     exec,
     controller,
     promptState,
     pipeline,
+    definitions: registry.bindings(exec.agent, exec.toolStep),
     firstProgram,
   })
   const { functions, pending, helpBindingName } = bindings
@@ -283,14 +119,16 @@ async function executeProgram(options: ExecuteOptions): Promise<string> {
 /**
  * Build the transport tool definition.
  *
- * @param options - Scoped context, config, runtime, prompt state, and pipeline.
+ * @param options - Scoped context, config, runtime, prompt state, pipeline, and
+ *   registry.
  * @returns A registry-ready tool definition.
  */
 function createRunTool(options: TransportServices): ToolDefinition {
-  const { ctx, config, runtime, promptState, pipeline } = options
+  const { ctx, config, runtime, promptState, pipeline, registry } = options
   const instructions = runtime.executionInstructions
   const description = [
     'Execute a TypeScript program against the available tools. Call await help() inside the program to list tools and await help("name") for one tool\'s full schema. The first run in each session must be exactly "return await help()" or "await help()" (an optional string name is allowed); any other source is rejected before execution, and discovery is recorded only after the run succeeds.',
+    programSyntax(runtime.programFormat),
     instructions,
   ]
     .filter((part) => part.length > NONE)
@@ -338,6 +176,7 @@ function createRunTool(options: TransportServices): ToolDefinition {
         exec,
         promptState,
         pipeline,
+        registry,
       })
       return output
     },

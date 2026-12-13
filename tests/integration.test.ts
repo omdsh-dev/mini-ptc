@@ -92,9 +92,9 @@ describe('mini-ptc prompt composition', () => {
       await harness.disposePlugin()
 
       // The host keeps a vacated scoped selection unavailable.
-      // It does not fall back to the deployment executor.
+      // It does not fall back to the deployment registry.
       await expect(harness.assemble()).rejects.toThrow(
-        /tool executor is unavailable/iu,
+        /tool registry is unavailable/iu,
       )
 
       const assembly = await harness.assembleOutside()
@@ -226,7 +226,8 @@ describe('mini-ptc execution', () => {
     const harness = await createPluginHarness()
     try {
       const denied = failureOf(await harness.call('echo', { text: 'direct' }))
-      expect(denied.error.message).toContain('only run is callable directly')
+      expect(denied.error.message).toContain('unknown tool "echo"')
+      expect(denied.error.message).toContain('tools you can call directly: run')
     } finally {
       await harness.dispose()
     }

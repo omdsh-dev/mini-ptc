@@ -107,7 +107,7 @@ describe('mini-ptc first-run discovery', () => {
           async (spec: PtcRunSpec): Promise<PtcRunResult> => {
             const result = await originalRun(spec)
             return {
-              logs: result.logs,
+              output: result.output,
               error: { kind: 'exception', message: 'forced discovery failure' },
             }
           },

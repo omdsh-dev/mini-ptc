@@ -1,5 +1,4 @@
 /* oxlint-disable eslint/no-magic-numbers -- Harness counters and fixture values are local test data. */
-/* oxlint-disable unicorn/no-null -- A manual compaction event carries an explicit null turn. */
 /* oxlint-disable typescript/no-unsafe-type-assertion -- The fake agent is the scope key itself; the registry only uses it as an object identity. */
 /* oxlint-disable typescript/require-await -- Fixture tool bodies return already-resolved values. */
 /* oxlint-disable eslint/prefer-template -- Generated call ids and fixture text are assembled from fragments. */
@@ -13,25 +12,28 @@
  */
 
 import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { createScope } from '@deepseek-ai/dsh-scope'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
+import { PersistedSessionDataService } from '@deepseek-ai/dsh-session-data-persisted'
+import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import type { PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
 import {
-  apply as applyNativeExecutor,
-  inject as injectNativeExecutor,
-} from '@deepseek-ai/dsh-tool-executor-native'
+  apply as applyNativeRegistry,
+  inject as injectNativeRegistry,
+} from '@deepseek-ai/dsh-tool-registry-native'
 import { ToolRuntime, defineTool } from '@deepseek-ai/dsh-tools'
 import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 
 import type { PluginConfig } from '#src/index'
 import { Config, apply, inject, name } from '#src/index'
 
-import { FakePtcRuntime } from './fake-runtime.ts'
+import { FakePtcRuntime, compactionFixture } from './fake-runtime.ts'
 
 const plugin = { Config, apply, inject, name }
+
+/** One model-call batch input, for casting the fake agent scope key. */
+type BatchInput = Parameters<Context['tools']['execute']>[0]
 
 /** Options accepted by the harness. */
 interface HarnessOptions {
@@ -121,18 +123,31 @@ function registerReadFile(ctx: Context): void {
  * @param options - Optional plugin configuration.
  * @returns Harness with observable assembly and execution.
  */
+/**
+ * Mount the host registry plane on a fresh context: session data and
+ * projections, the prompt service, the registry, the deployment root registry,
+ * and the fake PTC runtime.
+ *
+ * @param ctx - Root context receiving the host services.
+ */
+async function mountRegistryPlane(ctx: Context): Promise<void> {
+  await ctx.plugin(PersistedSessionDataService)
+  await ctx.plugin(SessionProjectionRegistry)
+  await ctx.plugin(SystemPrompt, {})
+  await ctx.plugin(ToolRuntime)
+  // The deployment's root registry; the preset's mini-ptc root shadows it.
+  await ctx.plugin({
+    inject: injectNativeRegistry,
+    apply: applyNativeRegistry,
+  })
+  await ctx.plugin(FakePtcRuntime)
+}
+
 export async function createPluginHarness(
   options: HarnessOptions = {},
 ): Promise<PluginHarness> {
   const ctx = new Context()
-  await ctx.plugin(SystemPrompt, {})
-  await ctx.plugin(ToolRuntime, {})
-  // The deployment's root executor; the preset's mini-ptc executor shadows it.
-  await ctx.plugin({
-    inject: injectNativeExecutor,
-    apply: applyNativeExecutor,
-  })
-  await ctx.plugin(FakePtcRuntime)
+  await mountRegistryPlane(ctx)
 
   registerEcho(ctx)
   registerReadFile(ctx)
@@ -168,7 +183,7 @@ export async function createPluginHarness(
           arguments: JSON.stringify(args ?? {}),
         },
       ],
-      agent: scopeKey as unknown as Agent,
+      agent: scopeKey as unknown as NonNullable<BatchInput['agent']>,
       signal: new AbortController().signal,
     })
     const [settled] = batch.results
@@ -218,13 +233,7 @@ export async function createPluginHarness(
       return callWith(outsideKey, toolNameToCall, args ?? {})
     },
     emitCompaction(sessionId = 'harness-agent') {
-      const session = { id: sessionId } as unknown as Session
-      const event = {
-        type: 'compaction/end',
-        seq: 1,
-        time: Date.now(),
-        data: { compactionId: 'harness-compaction', turn: null },
-      } as unknown as SessionEvent
+      const { session, event } = compactionFixture(sessionId)
       agent.ctx.emit('session/event', session, event)
     },
     async disposePlugin() {

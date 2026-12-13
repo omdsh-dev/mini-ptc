@@ -20,6 +20,7 @@ import type {
   PtcRunResult,
   PtcRunSpec,
 } from '@deepseek-ai/dsh-ptc-runtime'
+import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 
 type BindingError = new (memberName: string, message: string) => Error
 
@@ -68,7 +69,12 @@ function makeConsole(logs: string[]): Console {
   } as unknown as Console
 }
 
-export class FakePtcRuntime extends PtcRuntime {
+/** Wrap captured console lines into the runtime's explicit-output shape. */
+function toOutput(logs: string[]): PtcRunResult['output'] {
+  return logs.map((text) => ({ type: 'text', text }) as const)
+}
+
+class FakePtcRuntime extends PtcRuntime {
   public readonly language = 'typescript'
   public readonly isolation = 'process'
 
@@ -82,7 +88,10 @@ export class FakePtcRuntime extends PtcRuntime {
 
   public async run(spec: PtcRunSpec): Promise<PtcRunResult> {
     if (spec.signal !== undefined && spec.signal.aborted) {
-      return { logs: [], error: { kind: 'abort', message: 'program aborted' } }
+      return {
+        output: [],
+        error: { kind: 'abort', message: 'program aborted' },
+      }
     }
 
     const logs: string[] = []
@@ -135,17 +144,50 @@ export class FakePtcRuntime extends PtcRuntime {
         "'use strict';\n" + spec.program,
       )(...values)
       if (result === undefined) {
-        return { logs }
+        return { output: toOutput(logs) }
       }
       const clone = structuredClone(result) as PtcJsonValue
-      return { logs, value: clone }
+      return { output: toOutput(logs), value: clone }
     } catch (error) {
       let message = String(error)
       if (error instanceof Error) {
         const { message: detail } = error
         message = detail
       }
-      return { logs, error: { kind: 'exception', message } }
+      return { output: toOutput(logs), error: { kind: 'exception', message } }
     }
   }
 }
+
+/**
+ * One synthetic compaction event with the read-only session view the
+ * session-data projection layer folds it through. The fixture carries only the
+ * session identity and an empty event log, so registered states see nothing to
+ * replay.
+ *
+ * @param sessionId - Identity of the session that compacted.
+ * @returns The session and the committed compaction event.
+ */
+function compactionFixture(sessionId: string): {
+  session: Session
+  event: SessionEvent
+} {
+  const view = {
+    header: { id: sessionId },
+    inheritedEventCount: 0,
+    snapshotEvents: (): readonly SessionEvent[] => [],
+  }
+  const session = {
+    id: sessionId,
+    readonlyView: () => view,
+  } as unknown as Session
+  const event = {
+    type: 'compaction/end',
+    seq: 1,
+    time: Date.now(),
+    data: { compactionId: 'harness-compaction', turn: null },
+  } as unknown as SessionEvent
+  return { session, event }
+}
+
+export { compactionFixture, FakePtcRuntime }
