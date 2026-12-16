@@ -4,7 +4,7 @@
 
 - package：`@oh-my-dsh/mini-ptc`；Cordis id 与 preset id：`mini-ptc`；bundle row：`preset-mini-ptc`；版本从旧版 `0.4.0` 进入计划中的 breaking `0.5.0`。
 - 保留 BSD-3-Clause、`manifestVersion: 1`、host-only 约束；`private` 不设置，不导出 `./invariant`，不依赖 `invariants`。
-- preset 的显示名称为 `Mini PTC`，order 使用当前可用的唯一位次；`standard` 仍默认，shipped `ptc` 不被 override。实际 order 在实施时读取当前 preset registry，不凭旧数字假设。
+- preset 的显示名称为 `Mini PTC`，当前声明 order 为 `6`；`standard` 仍默认，shipped `ptc` 不被 override。兼容 profile 的实际 roster order 仍待验证。
 
 ## Plugin 与 PTC root
 
@@ -16,9 +16,9 @@
 
 | 项 | 契约 |
 | --- | --- |
-| 名称 | `help`；只在 PTC program namespace 中存在，不是 model-direct tool。若宿主已有同名 definition，内部使用不冲突的别名，但模型 API 仍是 `help`。 |
-| 参数 | `{ group?: string }`；省略 `group` 返回组目录；指定组返回该组正文和声明。空对象等同省略。 |
-| 返回 | `{ text: string }`；render 为纯文本。裸 `help()` prelude 可打印并返回 `text`，以保留旧版调用体验。 |
+| 名称 | definition 名为 `help`；仅在 PTC 程序的 `tools.help(...)` binding 中存在，不是 model-direct tool。 |
+| 参数 | `{ group?: string }`；`tools.help({})` 返回组目录；`tools.help({ group })` 返回该组正文和声明。空对象等同省略。 |
+| 返回 | `{ text: string }`；render 为纯文本。PTC discards completion values，因此程序必须 `inspect(await tools.help(...))` 显示 host-rendered text；不存在 top-level `help()` prelude。 |
 | 组目录 | 每行 `group — title：guideline`；只列当前 snapshot 中非空的组，不列成员名和完整 schema。 |
 | 组详情 | 先给组用途/何时使用/常见流程，再给当前组成员的 description，最后给官方 renderer 生成的 parameters/output TypeScript 声明。 |
 | schema 来源 | `projectToolSchema(definition, ...)`、definition output schema 和官方 `renderToolsSdk`/`jsonSchemaToTs`；不手写工具参数，不从静态清单猜 schema。 |
@@ -32,7 +32,7 @@
 
 ## Model-facing prompt invariant
 
-Mini 初始 system prompt 必须包含：只有 `run_code` 可直接调用、程序语法、`help()`/`help({ group })` 的调用方式、工具失败/取消的通用行为。它不得包含：任何宿主工具名、任何宿主 parameters/output schema、`tools:sdk` 全量声明、具体 `tool:*`/`mcp:*` guidance。首轮 help guard 的错误说明也只能说“先调用 help”，不能列工具名。
+Mini 初始 system prompt 必须包含：只有 `run_code` 可直接调用、程序语法、首轮 `inspect(await tools.help({}))` 及后续 `inspect(await tools.help({ group }))` 的调用方式、工具失败/取消的通用行为。它不得包含：任何宿主工具名、任何宿主 parameters/output schema、`tools:sdk` 全量声明、具体 `tool:*`/`mcp:*` guidance。首轮 guard 只接受精确的 ungrouped inspect discovery program；错误说明不能列宿主工具名。
 
 ## Step pinning 与权限
 

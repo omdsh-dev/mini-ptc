@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH 插件模板",
-    "description": "面向 DeepSeek Harness 的独立 Cordis 插件模板。"
+    "title": "Mini PTC",
+    "description": "单一 run_code root；通过程序内 help 按当前工具步骤发现能力。"
   }
 }

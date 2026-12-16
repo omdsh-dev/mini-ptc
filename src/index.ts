@@ -1,17 +1,12 @@
-/**
- * Standalone function plugin for DeepSeek Harness.
- *
- * @module @your-scope/dsh-plugin-template
- */
+/** Standalone function plugin selecting the Mini PTC root. */
 
-/** Cordis plugin name; keep this stable after publishing. */
-const name = 'plugin-template'
+/** Stable Cordis and preset plugin identifier. */
+const name = 'mini-ptc'
 
-/** Services that must exist before the plugin is applied. */
-const inject: string[] = []
+/** Host services required by the official registry and scoped prompt. */
+const inject: string[] = ['tools', 'systemPrompt', 'ptcRuntime']
 
 export { Config } from './config.ts'
-export type { PluginConfig, ResolvedConfig } from './config.ts'
+export type { PluginConfig } from './config.ts'
 export { apply } from './runtime.ts'
-export type { PluginRuntime } from './runtime.ts'
 export { inject, name }

@@ -1,10 +1,23 @@
-# Test Layout
+# Test layout
 
-[plugin.test.ts](plugin.test.ts) exercises Loader export shape, defaults, and
-activation, then tears down the fiber. Share the real Cordis mount and
-deterministic fake host boundary in [harness.ts](harness.ts) across feature
-tests.
+[help.test.ts](help.test.ts) covers dynamic capability groups, schema output,
+ToolStep-pinned help bindings, request validation, and output limits.
 
-Follow the [test skill](../.agents/skills/dsh-plugin-test/SKILL.md) for required
-evidence, including when to boot a real profile. For stable visible output, see
-[snapshot fixtures](snapshots/LAYOUT.md).
+[runtime.test.ts](runtime.test.ts) exercises the first-program policy against
+typed Session events, including failed, external, unrelated, and own successful
+discovery dispatches.
+
+[plugin.test.ts](plugin.test.ts) exercises the real Cordis Loader, direct-root
+registration/disposal through `ctx.plugin()`, the shipped PTC/Mini `run_code`
+ToolStep projection, and prompt isolation.
+
+[harness.ts](harness.ts) mounts `ToolsService`, the real
+`SessionProjectionRegistry`/`SystemPrompt`, and a deterministic PTC runtime.
+[session-data.fixture.ts](session-data.fixture.ts) provides the real state
+registry but refuses persistent Session open/create; the external guidance
+sentinel exercises scope. `TestPtcRuntime` intentionally refuses to resolve or
+execute programs; nested calls and the live profile are not simulated
+end-to-end.
+
+Follow the [test skill](../.agents/skills/dsh-plugin-test/SKILL.md) to choose
+additional disposable-profile and artifact evidence.

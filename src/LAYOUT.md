@@ -1,13 +1,16 @@
-# Source Layout
+# Source layout
 
-This file is template-only; remove it from the derived plugin.
-
-- [index.ts](index.ts): Loader entry and public exports.
-- [config.ts](config.ts): schema, defaults, and configuration types.
-- [runtime.ts](runtime.ts): activation and the replaceable host boundary.
-
-Add capability-named modules as behavior grows. Give a service its own owner
-when the plugin defines one. Keep host display assets in [assets](assets/) and
-update their
-[exports and packed paths](../docs/dsh-plugin-contracts.md#display-metadata-and-icon)
-together.
+- [index.ts](index.ts) exports the standalone Cordis plugin surface (`name`,
+  `inject`, `Config`, and `apply`).
+- [config.ts](config.ts) defines the empty Loader configuration; runtime policy
+  stays Host-owned.
+- [runtime.ts](runtime.ts) validates the TypeScript PTC runtime, mounts the
+  official `PtcToolRegistry`, replaces Mini PTC prompt sections, and guards
+  first discovery using successful Session-owned dispatch events.
+- [groups.ts](groups.ts) classifies Host/MCP tool names into stable capability
+  groups and supplies member-free descriptors.
+- [help.ts](help.ts) groups definitions pinned to the current ToolStep, projects
+  official schemas, renders program-only `tools.help` output, and enforces
+  limits.
+- [assets](assets/) contains the bundle icon and English/Chinese Host display
+  metadata.
