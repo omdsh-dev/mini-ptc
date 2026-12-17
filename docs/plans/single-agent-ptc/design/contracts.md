@@ -20,11 +20,28 @@
 | 参数 | `{ group?: string }`；省略 `group` 返回组目录；指定组返回该组正文和声明。空对象等同省略。 |
 | 返回 | `{ text: string }`；render 为纯文本。裸 `help()` prelude 可打印并返回 `text`，以保留旧版调用体验。 |
 | 组目录 | 每行 `group — title：guideline`；只列当前 snapshot 中非空的组，不列成员名和完整 schema。 |
-| 组详情 | 先给组用途/何时使用/常见流程，再给当前组成员的 description，最后给官方 renderer 生成的 parameters/output TypeScript 声明。 |
-| schema 来源 | `projectToolSchema(definition, ...)`、definition output schema 和官方 `renderToolsSdk`/`jsonSchemaToTs`；不手写工具参数，不从静态清单猜 schema。 |
+| 组详情 | 依次返回组用法、当前组成员的说明和一块 [TypeScript SDK](#typescript-sdk) 声明。 |
 | authority | 每次由 `registry.bindings(exec.agent, exec.toolStep)` 读取；排除 `run_code` 与 `help` 自身。未知组返回当前组目录和明确提示，不返回全局未绑定工具。 |
 | side effects | 纯读取；不执行 nested call，不触发 approval，不改变 restriction/allowlist，不写 session/prompt memory。 |
-| 上限 | 目录和详情都设置可解释的字符上限；截断必须返回明确标记，不能静默丢掉参数/输出声明。 |
+| 上限 | 目录与详情均设字符上限。详情优先缩短说明正文，再按完整方法签名裁切。响应标明是否省略了说明或成员。 |
+
+## TypeScript SDK
+
+初始 prompt 声明空接口、`tools` 和顶层 `help`。组名首次由 `help()` 返回，`group` 的类型为 `string`。`JsonValue`、`Image`、`inspect` 等通用声明按 runtime 契约固定提供。同一 DSH 版本和执行格式下，骨架文本独立于当前工具绑定。若声明 `ToolCallError`，其 `toolName` 用 `string`。
+
+```ts
+declare global {
+  interface ToolsSdk {}
+  const tools: ToolsSdk
+  function help(args?: { group?: string }): Promise<string>
+}
+```
+
+`help({ group })` 为该组生成一个 `declare global { interface ToolsSdk { ... } }` 声明块。按工具名稳定排序，每个实际绑定用一条 `name(args: Args): Promise<Output>` 方法签名。非常规成员名使用带引号的属性名，详情给出 `tools["member-name"](args)` 的访问方式。目录和详情使用当前 ToolStep 的绑定。多次查询得到的声明在绑定及其契约相同的条件下可合并，绑定变化后以当前查询为准。
+
+- **参数。** 使用 `@deepseek-ai/dsh-tools` 的 `projectToolSchema(definition, false).parameters` 和 `@deepseek-ai/dsh-tool-registry-ptc` 包根的 `jsonSchemaToTs`。保留字段类型、必填与可选属性，以及 schema 提供的字段说明。
+- **返回值。** 通常将 `definition.output.schema` 投影为类型。rc.1 的 PTC 另将 `read_image` 的成功返回适配为 `Image`，将 `cua` 的成功返回适配为 `Image` 或其 schema 类型。Mini 在一处维护这项版本对应关系，复用 `jsonSchemaToTs` 的 `unknown` 降级来表达无法投影的类型。发布包中的 `src/ts-types.ts` 和 `src/ptc.ts` 分别给出官方声明及执行行为。 [DSH PTC 0.3.0-rc.1 发布包](https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-ptc/-/dsh-tool-registry-ptc-0.3.0-rc.1.tgz)
+- **用途。** 声明供模型编写调用时参考。编译器检查生成的 SDK，实际程序由 DSH PTC 执行，并使用 Host schema 和 nested pipeline 校验。见 [TypeScript 声明验收](../acceptance.md#typescript-声明验收)。
 
 ## Group classifier
 
@@ -32,7 +49,7 @@
 
 ## Model-facing prompt invariant
 
-Mini 初始 system prompt 必须包含：只有 `run_code` 可直接调用、程序语法、`help()`/`help({ group })` 的调用方式、工具失败/取消的通用行为。它不得包含：任何宿主工具名、任何宿主 parameters/output schema、`tools:sdk` 全量声明、具体 `tool:*`/`mcp:*` guidance。首轮 help guard 的错误说明也只能说“先调用 help”，不能列工具名。
+Mini 的初始 system prompt 提供 `run_code` 的程序语法、[SDK 骨架](#typescript-sdk)、两阶段发现方式和通用执行约束。组名由 `help()` 提供，具体工具名、方法签名和工具指导由组详情提供。首轮 guard 的提示引导模型调用无参 `help()`。
 
 ## Step pinning 与权限
 

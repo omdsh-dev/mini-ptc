@@ -14,7 +14,7 @@
 
 ## D4：help 按组而非按工具名查询
 
-Zephyr 的 `describe_tool()` 先给组目录，再给组正文和 d.ts；Mini PTC 将名称改为 `help`，保留两阶段交互。`help()` 不列出所有工具名，`help({ group })` 才返回该组工具名、用途、parameters/output TypeScript 声明。这样同时满足“模型不知道有什么工具”和“模型能获得可执行参数”。
+Zephyr 的 `describe_tool()` 先给组目录，再给组正文和 TypeScript 声明；Mini PTC 将名称改为 `help`，保留两阶段交互。`help()` 不列工具成员名，`help({ group })` 才返回该组用途、parameters/output 及可直接对应 `tools` 调用的类型化方法声明。
 
 ## D5：签名、可见目录和执行来自同一 snapshot
 
@@ -27,3 +27,7 @@ Zephyr 调研发现按需描述可能读取全局 registry，而执行 allowlist
 ## D7：工具说明不承诺 token 节省
 
 隐藏初始 SDK 改变上下文形状，但首轮/按组 help 会增加调用。计划只测量初始 prompt token、help round-trip、详情长度和代表任务成功率，不预先声称更省 token。
+
+## D8：把 PTC 工具建模为渐进合并的 TypeScript SDK
+
+采用 Zephyr 的接口合并方式。每条方法签名让模型在同一处看到 `tools` 的成员名、参数和返回值。Mini 将分组名留到第一次 `help()` 响应，因此初始签名用 `group?: string`。目标 DSH rc.1 的 SDK 渲染器输出全量参数和返回类型映射，Mini 复用包根的类型转换器并生成按组的方法签名。 [SDK 契约](contracts.md#typescript-sdk) · [Zephyr 研究](../../../research/zephyr-typescript-sdk-design.md)

@@ -20,26 +20,27 @@ Web profile
 
 | 面 | 内容 | 来源 |
 | --- | --- | --- |
-| 直接模型面 | 只有 `run_code` 及不含工具名的 PTC/help 使用说明。 | 官方 PTC root + Mini scope prompt override。 |
+| 直接模型面 | 只有 `run_code` 工具；模型上下文另含空 `ToolsSdk` 壳和通用 `help({ group?: string })` 签名，不含工具名/组名。 | 官方 PTC root + Mini scope prompt override。 |
 | 程序绑定面 | shipped `ptc` 的全部工具 definition，加 `help` 元工具。 | 当前 Agent/ToolStep 的 `bindings` snapshot。 |
-| help 说明面 | 组目录、组正文、每个成员的 description、parameters/output TypeScript 声明。 | 同一 snapshot + 官方 `projectToolSchema`/`renderToolsSdk`。 |
-这三面不能混淆：隐藏 direct schema 不是删除工具，help 也不是授权器。
+| help 说明面 | 首先是组目录；按组返回组正文、description 和可合并到 `ToolsSdk` 的方法签名。 | 同一 snapshot + DSH schema projection/type conversion + Mini 纯声明 renderer。 |
+
+实现 prompt 骨架、help 详情或输出类型适配时，读取 [TypeScript SDK 契约](contracts.md#typescript-sdk)。
 
 ## 模块职责
 
 - `src/index.ts` / `src/config.ts`：function-plugin 门面和官方 PTC limits config；不暴露自定义执行协议。
 - `src/runtime.ts`：校验 TypeScript runtime，构造官方 `PtcToolRegistry`，注册 help，挂载唯一 root，并在该 Agent scope 安装 prompt override/filter；所有 disposer 由同一 fiber 持有。
-- `src/help.ts`：纯函数。把当前 definitions 按稳定 group classifier 分组，生成 Zephyr 风格的组目录、用途判据和正文；调用官方 schema renderer 生成声明，不复制 JSON Schema。
+- `src/help.ts`：纯函数。分组并生成目录、正文和 `ToolsSdk` 方法声明。通过 DSH 公开的 schema 投影与转换 API 生成类型，并应用版本对应的返回类型适配。
 - `src/bindings.ts`（或等价模块）：定义 program-only `help` 的参数/输出 schema，读取 `exec.agent`、`exec.toolStep`，排除 `run_code` 和 helper 自身，返回 `{ text: string }`。不 dispatch、不改 allowlist、不缓存。
-- `src/prompt.ts`：只生成稳定小骨架，说明 `run_code`、程序语法、`help()`/`help({ group })` 和 `tools.<name>(args)`；不得把任何宿主工具名、参数或完整 SDK 放入初始文本。
+- `src/prompt.ts`：只生成稳定小骨架，声明空 `ToolsSdk`、`tools`、通用 `help({ group?: string })`，并说明 `run_code`、程序语法和两阶段 discovery；不得把任何宿主工具名/组名、参数或具体成员签名放入初始文本。
 - `cordis.patch.yml`：声明 `preset-mini-ptc`，复制当前 `ptc` 的 provider/tool rows，最后替换 root row 为本插件。
 
 ## Prompt 隐藏策略
 
-1. 官方 root 的 `tools:sdk` 和 `tools:ptc-only` section 是现成 PTC 入口；Mini scope 对同名 section 提供自己的小骨架，或在 scope-local assemble hook 中替换 SDK 内容。
+1. 官方 root 的 `tools:sdk` 和 `tools:ptc-only` section 是现成 PTC 入口；Mini scope 对同名 section 提供只有空 SDK interface 与 help signature 的小骨架，或在 scope-local assemble hook 中替换 SDK 内容。
 2. 当前 scope 的 `tool:*`、`mcp:*` 和其它工具 guidance 不进入 Mini 初始 prompt。过滤必须限定在 Mini Agent scope，不能删除父 profile 或 sibling Agent 的 section。
 3. 保留不含具体工具名的 runtime 语法、执行失败、取消、approval/policy 和 sandbox 事实；隐藏说明不等于删掉安全约束。
-4. prompt 抽取验收必须扫描所有当前 PTC definition name，确认初始 assembly 没有泄露；仅出现 `run_code`、`help` 和通用语法不算泄露。
+4. 按 [Prompt 与 help 断言](../acceptance.md#prompt-与-help-断言) 核对初始 prompt 与直接工具 schema。
 如果当前公开 API 无法做到 scope-local 覆盖，WP1 必须先记录最小 host seam 和失败原因；不得退回到并列第二个 root 或复制官方 nested pipeline。
 
 ## 工具集合等价
