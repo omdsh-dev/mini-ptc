@@ -1,98 +1,115 @@
+/* oxlint-disable eslint/new-cap, eslint/no-magic-numbers, node/no-top-level-await, typescript/no-confusing-void-expression, vitest/max-expects, vitest/prefer-expect-assertions, vitest/prefer-lowercase-title, vitest/prefer-to-be-falsy -- Test fixtures intentionally use literal data, strict assertions, reflective doubles, and string-generated source. */
+
 import { Context } from '@deepseek-ai/cordis'
 import { Loader } from '@deepseek-ai/cordis-plugin-loader'
+import { createScope } from '@deepseek-ai/dsh-scope'
+import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
 import { describe, expect, it } from 'vitest'
 
-import { createPluginHarness } from './harness.ts'
+import { createHost, createPluginHarness, resultContent } from './harness.ts'
 
-const TEST_TIMEOUT = 5000
-const EXPECTED_SINGLE_CALL = 1
+const plugin = await import('#src/index')
 
-interface PluginExports {
-  readonly name: unknown
-  readonly inject: unknown
-  readonly Config: unknown
-  readonly apply: unknown
-}
+describe('Mini PTC plugin namespace and configuration', () => {
+  it('preserves the function-plugin namespace through Loader unwrapping', () => {
+    const loader = new Loader(new Context())
+    expect('default' in plugin).toBe(false)
+    expect(loader.unwrapExports(plugin)).toBe(plugin)
+    expect(plugin.name).toBe('mini-ptc')
+    expect(plugin.inject).toStrictEqual(['tools', 'systemPrompt', 'ptcRuntime'])
+    expect(plugin.Config).toBe(PtcToolRegistry.Config)
+    expect(plugin.apply).toBeTypeOf('function')
+  })
 
-function isPluginExports(value: unknown): value is PluginExports {
-  return (
-    typeof value === 'object'
-    && value !== null
-    && 'name' in value
-    && 'inject' in value
-    && 'Config' in value
-    && 'apply' in value
-  )
-}
+  it('uses the official PTC call-limit configuration defaults', () => {
+    expect(plugin.Config({})).toStrictEqual({
+      maxSubCallsPerMinute: 1024,
+      maxParallelSubCalls: 10,
+    })
+  })
+})
 
-function createLoader(): Loader {
-  return new Loader(new Context())
-}
+describe('Mini PTC activation boundaries', () => {
+  it('rejects a non-TypeScript PTC runtime', async () => {
+    const { ctx } = await createHost({ language: 'python' })
+    const preset = createScope(ctx, {})
+    try {
+      await expect(preset.ctx.plugin(plugin, {})).rejects.toThrow(
+        /requires a TypeScript PTC runtime/u,
+      )
+    } finally {
+      await preset.dispose()
+    }
+  })
 
-function assertPluginExports(unwrapped: unknown, plugin: object): void {
-  if (!isPluginExports(unwrapped)) {
-    throw new TypeError('Loader did not return plugin exports')
-  }
-  expect(unwrapped).toBe(plugin)
-  expect(unwrapped.name).toBe('plugin-template')
-  expect(unwrapped.inject).toStrictEqual([])
-  expect(unwrapped.Config).toBeDefined()
-  expect(unwrapped.apply).toBeTypeOf('function')
-}
+  it('rejects unsupported program formats', async () => {
+    const { ctx } = await createHost({ format: 'script' })
+    const preset = createScope(ctx, {})
+    try {
+      await expect(preset.ctx.plugin(plugin, {})).rejects.toThrow(
+        /function-body or scoped-repl/u,
+      )
+    } finally {
+      await preset.dispose()
+    }
+  })
 
-async function testPreservesPluginNamespace(): Promise<void> {
-  expect.hasAssertions()
-  const plugin = await import('#src/index')
-  expect(['default' in plugin]).toStrictEqual([false])
+  it('rejects a direct call when ptcRuntime is unavailable', async () => {
+    const { ctx } = await createHost({ mountRuntime: false })
+    const preset = createScope(ctx, {})
+    try {
+      expect(() => plugin.apply(preset.ctx, {})).toThrow(
+        /requires the ptcRuntime service/u,
+      )
+    } finally {
+      await preset.dispose()
+    }
+  })
 
-  const loader = createLoader()
-  const unwrapped: unknown = loader.unwrapExports(plugin)
-  assertPluginExports(unwrapped, plugin)
-}
+  it('rejects a second root in the same scope without disturbing the first', async () => {
+    const harness = await createPluginHarness({ primeHelp: false })
+    try {
+      await expect(harness.presetContext.plugin(plugin, {})).rejects.toThrow(
+        /root/u,
+      )
+      const discovered = await harness.run('await help()')
+      expect(discovered.isError).toBe(false)
+      const assembly = await harness.assemble()
+      expect(assembly.tools.map((tool) => tool.name)).toStrictEqual([
+        'run_code',
+      ])
+      expect(
+        assembly.sections.filter(
+          (section) => section.name === 'mini-ptc:prompt',
+        ),
+      ).toHaveLength(1)
+    } finally {
+      await harness.dispose()
+    }
+  })
 
-async function testAppliesWithSchemaDefaults(): Promise<void> {
-  expect.hasAssertions()
-  const harness = await createPluginHarness()
-  expect(harness.info).toHaveBeenCalledWith('DSH plugin template loaded')
-  await harness.dispose()
-}
-
-async function testAcceptsCompositionConfiguration(): Promise<void> {
-  expect.hasAssertions()
-  const harness = await createPluginHarness({ message: 'hello from a profile' })
-  expect(harness.info).toHaveBeenCalledWith('hello from a profile')
-  await harness.dispose()
-}
-
-async function testLogsOncePerActivation(): Promise<void> {
-  expect.hasAssertions()
-  const harness = await createPluginHarness({ message: 'once' })
-  expect(harness.info).toHaveBeenCalledTimes(EXPECTED_SINGLE_CALL)
-  await harness.dispose()
-}
-
-describe('@your-scope/dsh-plugin-template', () => {
-  it(
-    'preserves the function-plugin namespace through Loader unwrapping',
-    { timeout: TEST_TIMEOUT },
-    testPreservesPluginNamespace,
-  )
-
-  it(
-    'applies with schema defaults',
-    { timeout: TEST_TIMEOUT },
-    testAppliesWithSchemaDefaults,
-  )
-
-  it(
-    'accepts composition configuration',
-    { timeout: TEST_TIMEOUT },
-    testAcceptsCompositionConfiguration,
-  )
-
-  it(
-    'logs once for one activation',
-    { timeout: TEST_TIMEOUT },
-    testLogsOncePerActivation,
-  )
+  it('keeps top-level help available when a host tool already uses that name', async () => {
+    const harness = await createPluginHarness({
+      primeHelp: false,
+      preexistingHelp: true,
+    })
+    try {
+      const discovered = await harness.run('await help()')
+      expect(discovered.isError).toBe(false)
+      expect(resultContent(discovered)).toContain('fs — Files and search：')
+      const details = await harness.run('await help({ group: "other" })')
+      const detailText = resultContent(details)
+      expect(detailText).toContain(
+        '- "help": Host fixture occupying the conventional help name.',
+      )
+      expect(detailText).not.toContain('__mini_ptc_help')
+      const hostTool = await harness.run(
+        'inspect(await tools.help({ value: "from-host" }))',
+      )
+      expect(hostTool.isError).toBe(false)
+      expect(resultContent(hostTool)).toContain('host-tool:from-host')
+    } finally {
+      await harness.dispose()
+    }
+  })
 })

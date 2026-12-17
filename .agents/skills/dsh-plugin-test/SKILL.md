@@ -1,15 +1,14 @@
 ---
 name: dsh-plugin-test
-description: Test DSH plugin behavior through the real Loader; select disposal, profile, snapshot, and Web artifact evidence by risk.
+description: Test DSH plugin behavior through the real Loader; select disposal, profile, snapshot, and artifact evidence by risk.
 ---
 
 # Test a Standalone DSH Plugin
 
-Use the [evidence contract](../../../docs/dsh-plugin-contracts.md#evidence) and
-[test layout](../../../tests/LAYOUT.md). Map each promised behavior or failure
-to the smallest test that reaches its real entry and observes its result. Keep
-package tests runnable from this repository; lint, coverage, and agent reports
-are not behavior evidence.
+Use the [evidence contract](../../../docs/dsh-plugin-contracts.md#evidence).
+Map each promised behavior or failure to the smallest test that reaches its
+real entry and observes its result. Keep package tests runnable from this
+repository; lint, coverage, and agent reports are not behavior evidence.
 
 1. **Loader.** Pass the actual module through `Loader.prototype.unwrapExports`.
    Assert a function plugin has no default and returns the original namespace
@@ -42,22 +41,13 @@ are not behavior evidence.
    not bindings. For nested calls, assert the parent token and inherited
    environment; model-direct calls have no parent.
 5. **Snapshots.** For stable user- or model-visible output, use a focused
-   keyless fixture. Follow the
-   [snapshot owner](../../../tests/snapshots/LAYOUT.md) for inventory and
-   refresh, and review changes semantically. Keep fixtures portable and
-   deterministic without erasing meaningful differences; use the repository's
-   required demonstration channel for UI evidence.
+   keyless fixture and review changes semantically. Keep fixtures portable and
+   deterministic without erasing meaningful differences.
 6. **Artifacts.** For changed entry paths or shipped files, follow
    [build and distribution](../../../docs/dsh-plugin-contracts.md#build-and-distribution)
-   for the Host import and archive checks. For Web, load
-   [dsh-plugin-client](../dsh-plugin-client/SKILL.md); exercise the built
-   `./client` factory through the target ModuleLoader or supported shim, not
-   Node. Verify module resolution, slot registration and disposal, and
-   dictionary fallback and removal when applicable. When peer declarations
-   change, verify development provider resolution; route consumer installation
-   evidence to [dsh-plugin-release](../dsh-plugin-release/SKILL.md). For
-   `conversation.chat.node`, exercise slot-provided `usePresentation` and verify
-   `programCallsOpen` is true only for Verbose work details.
+   for the Host import and archive checks. When peer declarations change,
+   verify development provider resolution; route consumer installation evidence
+   to [dsh-plugin-release](../dsh-plugin-release/SKILL.md).
 
 Run focused tests while iterating and the package's complete test script before
 claiming package-level success. If the configured Vitest forks cannot spawn,

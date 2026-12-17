@@ -1,0 +1,23 @@
+{
+  "isError": false,
+  "content": [
+    {
+      "type": "text",
+      "text": "<path><temp>\\mini-ptc-e2e\\work\\hello.txt</path>\n<type>file</type>\n<content>\n1: hello from mini ptc real profile\n\n(End of file - total 1 lines)\n</content>\n"
+    },
+    {
+      "type": "text",
+      "text": "File sandbox enforcement is partial on this host."
+    }
+  ],
+  "value": {
+    "logs": [
+      "<path><temp>\\mini-ptc-e2e\\work\\hello.txt</path>\n<type>file</type>\n<content>\n1: hello from mini ptc real profile\n\n(End of file - total 1 lines)\n</content>\n"
+    ],
+    "sandbox": {
+      "mode": "workspace-write",
+      "denied": false,
+      "enforcement": "partial"
+    }
+  }
+}

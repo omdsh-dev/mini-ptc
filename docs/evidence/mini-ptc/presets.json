@@ -1,0 +1,28 @@
+[
+  {
+    "id": "standard",
+    "order": 1
+  },
+  {
+    "id": "chat",
+    "order": 2
+  },
+  {
+    "id": "ptc",
+    "order": 3
+  },
+  {
+    "id": "minimal",
+    "order": 4
+  },
+  {
+    "id": "cordis",
+    "order": 5
+  },
+  {
+    "id": "mini-ptc",
+    "name": "Mini PTC",
+    "description": "Single-entry run_code with grouped runtime help() discovery and typed SDK declarations.",
+    "order": 6
+  }
+]

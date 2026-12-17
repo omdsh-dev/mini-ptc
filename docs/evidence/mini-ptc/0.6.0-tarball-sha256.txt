@@ -1,0 +1,1 @@
+c76da9a8fadb35c38dcd7ac43c811dc333eb9d962800b5d65077d919a70878e4  oh-my-dsh-mini-ptc-0.6.0.tgz

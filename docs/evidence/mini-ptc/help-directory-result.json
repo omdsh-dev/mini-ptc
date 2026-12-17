@@ -1,0 +1,23 @@
+{
+  "isError": false,
+  "content": [
+    {
+      "type": "text",
+      "text": "Available host tool groups (call help({ group: \"<name>\" }) for tool descriptions and TypeScript declarations):\n\nfs — Files and search：Inspect, search, or change workspace files when the task needs their contents.\nshell — Commands and background work：Use when a task needs a command, build, test, package operation, or managed process.\nweb-access — Web search and fetch：Use when you need current information from the web or must inspect a specific URL.\nask — Questions for the user：Use when a user-owned choice or missing information cannot be resolved from the workspace.\nplan — Steps, goals, and schedules：Use to track multi-step work, goals, schedules, and mode state.\nswarm — Delegation and workflows：Use when work should be delegated to subagents, coordinated across agents, or scripted as a workflow.\nskill — Guidance packs：Use when a task references a guidance pack or clearly matches one of the available instructions.\ndelivery — Deliverables：Use when existing files should be delivered to the user as final artifacts.\nother — Other tools：Use for capabilities that do not belong to another group.\n"
+    },
+    {
+      "type": "text",
+      "text": "File sandbox enforcement is partial on this host."
+    }
+  ],
+  "value": {
+    "logs": [
+      "Available host tool groups (call help({ group: \"<name>\" }) for tool descriptions and TypeScript declarations):\n\nfs — Files and search：Inspect, search, or change workspace files when the task needs their contents.\nshell — Commands and background work：Use when a task needs a command, build, test, package operation, or managed process.\nweb-access — Web search and fetch：Use when you need current information from the web or must inspect a specific URL.\nask — Questions for the user：Use when a user-owned choice or missing information cannot be resolved from the workspace.\nplan — Steps, goals, and schedules：Use to track multi-step work, goals, schedules, and mode state.\nswarm — Delegation and workflows：Use when work should be delegated to subagents, coordinated across agents, or scripted as a workflow.\nskill — Guidance packs：Use when a task references a guidance pack or clearly matches one of the available instructions.\ndelivery — Deliverables：Use when existing files should be delivered to the user as final artifacts.\nother — Other tools：Use for capabilities that do not belong to another group.\n"
+    ],
+    "sandbox": {
+      "mode": "workspace-write",
+      "denied": false,
+      "enforcement": "partial"
+    }
+  }
+}

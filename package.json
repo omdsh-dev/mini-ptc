@@ -1,13 +1,13 @@
 {
-  "name": "@your-scope/dsh-plugin-template",
-  "description": "Standalone Cordis plugin template for DeepSeek Harness",
+  "name": "@oh-my-dsh/mini-ptc",
+  "description": "Single-entry programmatic tool calling for DeepSeek Harness, with grouped runtime help() and typed SDK discovery.",
   "keywords": [
-    "cordis",
-    "cordis-plugin",
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "plugin-template"
+    "cordis",
+    "programmatic-tool-calling",
+    "ptc"
   ],
   "license": "BSD-3-Clause",
   "publishConfig": {
@@ -15,11 +15,11 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "0.3.0-rc.1"
+    "dsh": "<=0.4.0"
   },
   "type": "module",
   "packageManager": "pnpm@11.28.5",
-  "version": "0.0.1",
+  "version": "0.6.0",
   "imports": {
     "#src/*": "./src/*.ts"
   },
@@ -56,16 +56,40 @@
     "lint": "oxlint src tests",
     "lint:fix": "oxlint --fix src tests",
     "test": "vitest run",
-    "extract:patch": "node scripts/extract-patch.mjs",
-    "patch:host": "bash scripts/patch.sh"
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/schemastery": "3.20.0"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-ptc-runtime": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-tool-registry-ptc": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.1"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.2.0",
     "@deepseek-ai/cordis-plugin-loader": "1.2.0",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-fs": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-ptc-runtime": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-sandbox": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-sandbox-policy": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-scope": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-data": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-persistence": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-projection-cache": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-subprocess": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-tool-registry-ptc": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-user-approval": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1",
     "@deepseek-ai/schemastery": "3.20.0",
     "@tsconfig/node24": "^24.0.5",
     "@types/node": "^24.0.0",
@@ -75,5 +99,9 @@
     "tsdown": "^0.22.2",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/omdsh-dev/mini-ptc"
   }
 }

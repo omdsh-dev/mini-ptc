@@ -1,0 +1,842 @@
+[
+  {
+    "id": "standard",
+    "isDefault": true,
+    "rows": [
+      {
+        "entryId": "persona",
+        "moduleName": "@deepseek-ai/dsh-persona",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "agent-instructions",
+        "moduleName": "@deepseek-ai/dsh-agent-instructions",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "time-context",
+        "moduleName": "@deepseek-ai/dsh-time-context",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-bash",
+        "moduleName": "@deepseek-ai/dsh-tool-bash",
+        "enabled": false,
+        "condition": "process.platform === 'win32'"
+      },
+      {
+        "entryId": "tool-pwsh",
+        "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+        "enabled": true,
+        "condition": "process.platform !== 'win32'",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs",
+        "moduleName": "@deepseek-ai/dsh-tool-fs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs-search",
+        "moduleName": "@deepseek-ai/dsh-tool-fs-search",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-jobs",
+        "moduleName": "@deepseek-ai/dsh-tool-jobs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-schedule",
+        "moduleName": "@deepseek-ai/dsh-tool-schedule",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "skill-filesystem",
+        "moduleName": "@deepseek-ai/dsh-skill-filesystem",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-skill",
+        "moduleName": "@deepseek-ai/dsh-tool-skill",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-goal",
+        "moduleName": "@deepseek-ai/dsh-command-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-goal",
+        "moduleName": "@deepseek-ai/dsh-tool-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-ask-user",
+        "moduleName": "@deepseek-ai/dsh-tool-ask-user",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-todo",
+        "moduleName": "@deepseek-ai/dsh-tool-todo",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-web",
+        "moduleName": "@deepseek-ai/dsh-tool-web",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-cordis",
+        "moduleName": "@deepseek-ai/dsh-tool-cordis",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "present",
+        "moduleName": "@deepseek-ai/dsh-tool-present",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-document",
+        "moduleName": "@deepseek-ai/dsh-tool-document",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-manager",
+        "moduleName": "@deepseek-ai/dsh-plugin-manager/tools",
+        "enabled": true,
+        "condition": "!ctx.get('profileContext')",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-market",
+        "moduleName": "@deepseek-ai/dsh-plugin-market/tools",
+        "enabled": false
+      },
+      {
+        "entryId": "plan-mode",
+        "moduleName": "@deepseek-ai/dsh-plan-mode",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "compaction-basic",
+        "moduleName": "@deepseek-ai/dsh-compaction-basic",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-compact",
+        "moduleName": "@deepseek-ai/dsh-command-compact",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-result-pruner",
+        "moduleName": "@deepseek-ai/dsh-compaction-tool-result-pruner",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-control",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent-control",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-fork",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "workflow-ptc",
+        "moduleName": "@deepseek-ai/dsh-workflow-ptc",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-workflow",
+        "moduleName": "@deepseek-ai/dsh-tool-workflow",
+        "enabled": true,
+        "fiberState": 2
+      }
+    ]
+  },
+  {
+    "id": "chat",
+    "isDefault": false,
+    "rows": [
+      {
+        "entryId": "persona",
+        "moduleName": "@deepseek-ai/dsh-persona",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "latest-reminder",
+        "moduleName": "@deepseek-ai/dsh-latest-reminder",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-web",
+        "moduleName": "@deepseek-ai/dsh-tool-web",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "compaction-basic",
+        "moduleName": "@deepseek-ai/dsh-compaction-basic",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-compact",
+        "moduleName": "@deepseek-ai/dsh-command-compact",
+        "enabled": true,
+        "fiberState": 2
+      }
+    ]
+  },
+  {
+    "id": "ptc",
+    "isDefault": false,
+    "rows": [
+      {
+        "entryId": "persona",
+        "moduleName": "@deepseek-ai/dsh-persona",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "agent-instructions",
+        "moduleName": "@deepseek-ai/dsh-agent-instructions",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "time-context",
+        "moduleName": "@deepseek-ai/dsh-time-context",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-bash",
+        "moduleName": "@deepseek-ai/dsh-tool-bash",
+        "enabled": false,
+        "condition": "process.platform === 'win32'"
+      },
+      {
+        "entryId": "tool-pwsh",
+        "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+        "enabled": true,
+        "condition": "process.platform !== 'win32'",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs",
+        "moduleName": "@deepseek-ai/dsh-tool-fs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs-search",
+        "moduleName": "@deepseek-ai/dsh-tool-fs-search",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-jobs",
+        "moduleName": "@deepseek-ai/dsh-tool-jobs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-schedule",
+        "moduleName": "@deepseek-ai/dsh-tool-schedule",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "skill-filesystem",
+        "moduleName": "@deepseek-ai/dsh-skill-filesystem",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-skill",
+        "moduleName": "@deepseek-ai/dsh-tool-skill",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-goal",
+        "moduleName": "@deepseek-ai/dsh-command-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-goal",
+        "moduleName": "@deepseek-ai/dsh-tool-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-ask-user",
+        "moduleName": "@deepseek-ai/dsh-tool-ask-user",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-todo",
+        "moduleName": "@deepseek-ai/dsh-tool-todo",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-web",
+        "moduleName": "@deepseek-ai/dsh-tool-web",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-registry-ptc",
+        "moduleName": "@deepseek-ai/dsh-tool-registry-ptc",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "present",
+        "moduleName": "@deepseek-ai/dsh-tool-present",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-document",
+        "moduleName": "@deepseek-ai/dsh-tool-document",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-manager",
+        "moduleName": "@deepseek-ai/dsh-plugin-manager/tools",
+        "enabled": true,
+        "condition": "!ctx.get('profileContext')",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-market",
+        "moduleName": "@deepseek-ai/dsh-plugin-market/tools",
+        "enabled": false
+      },
+      {
+        "entryId": "plan-mode",
+        "moduleName": "@deepseek-ai/dsh-plan-mode",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "compaction-basic",
+        "moduleName": "@deepseek-ai/dsh-compaction-basic",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-compact",
+        "moduleName": "@deepseek-ai/dsh-command-compact",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-result-pruner",
+        "moduleName": "@deepseek-ai/dsh-compaction-tool-result-pruner",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-control",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent-control",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-fork",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "workflow-ptc",
+        "moduleName": "@deepseek-ai/dsh-workflow-ptc",
+        "enabled": false
+      },
+      {
+        "entryId": "tool-workflow",
+        "moduleName": "@deepseek-ai/dsh-tool-workflow",
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "id": "minimal",
+    "isDefault": false,
+    "rows": [
+      {
+        "entryId": "persona",
+        "moduleName": "@deepseek-ai/dsh-persona",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs",
+        "moduleName": "@deepseek-ai/dsh-tool-fs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "compaction-basic",
+        "moduleName": "@deepseek-ai/dsh-compaction-basic",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-compact",
+        "moduleName": "@deepseek-ai/dsh-command-compact",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "pty",
+        "moduleName": "@deepseek-ai/dsh-terminal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "terminal-bash",
+        "moduleName": "@deepseek-ai/dsh-terminal-bash",
+        "enabled": false,
+        "condition": "process.platform === 'win32'"
+      },
+      {
+        "entryId": "persistent-bash",
+        "moduleName": "@deepseek-ai/dsh-tool-bash-persistent",
+        "enabled": false,
+        "condition": "process.platform === 'win32'"
+      },
+      {
+        "entryId": "terminal-pwsh",
+        "moduleName": "@deepseek-ai/dsh-terminal-bash",
+        "enabled": true,
+        "condition": "process.platform !== 'win32'",
+        "fiberState": 2
+      },
+      {
+        "entryId": "persistent-pwsh",
+        "moduleName": "@deepseek-ai/dsh-tool-pwsh-persistent",
+        "enabled": true,
+        "condition": "process.platform !== 'win32'",
+        "fiberState": 2
+      }
+    ]
+  },
+  {
+    "id": "cordis",
+    "isDefault": false,
+    "rows": [
+      {
+        "entryId": "persona",
+        "moduleName": "@deepseek-ai/dsh-persona",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "agent-instructions",
+        "moduleName": "@deepseek-ai/dsh-agent-instructions",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "time-context",
+        "moduleName": "@deepseek-ai/dsh-time-context",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-bash",
+        "moduleName": "@deepseek-ai/dsh-tool-bash",
+        "enabled": false,
+        "condition": "process.platform === 'win32'"
+      },
+      {
+        "entryId": "tool-pwsh",
+        "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+        "enabled": true,
+        "condition": "process.platform !== 'win32'",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs",
+        "moduleName": "@deepseek-ai/dsh-tool-fs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs-search",
+        "moduleName": "@deepseek-ai/dsh-tool-fs-search",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-jobs",
+        "moduleName": "@deepseek-ai/dsh-tool-jobs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-schedule",
+        "moduleName": "@deepseek-ai/dsh-tool-schedule",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-goal",
+        "moduleName": "@deepseek-ai/dsh-command-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-goal",
+        "moduleName": "@deepseek-ai/dsh-tool-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-ask-user",
+        "moduleName": "@deepseek-ai/dsh-tool-ask-user",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-todo",
+        "moduleName": "@deepseek-ai/dsh-tool-todo",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-web",
+        "moduleName": "@deepseek-ai/dsh-tool-web",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-cordis",
+        "moduleName": "@deepseek-ai/dsh-tool-cordis",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "skill-filesystem",
+        "moduleName": "@deepseek-ai/dsh-skill-filesystem",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-skill",
+        "moduleName": "@deepseek-ai/dsh-tool-skill",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "present",
+        "moduleName": "@deepseek-ai/dsh-tool-present",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-manager",
+        "moduleName": "@deepseek-ai/dsh-plugin-manager/tools",
+        "enabled": true,
+        "condition": "!ctx.get('profileContext')",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-market",
+        "moduleName": "@deepseek-ai/dsh-plugin-market/tools",
+        "enabled": true,
+        "condition": "!ctx.get('profileContext')",
+        "fiberState": 2
+      },
+      {
+        "entryId": "plan-mode",
+        "moduleName": "@deepseek-ai/dsh-plan-mode",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "compaction-basic",
+        "moduleName": "@deepseek-ai/dsh-compaction-basic",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-compact",
+        "moduleName": "@deepseek-ai/dsh-command-compact",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-result-pruner",
+        "moduleName": "@deepseek-ai/dsh-compaction-tool-result-pruner",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-control",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent-control",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-fork",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "workflow-ptc",
+        "moduleName": "@deepseek-ai/dsh-workflow-ptc",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-workflow",
+        "moduleName": "@deepseek-ai/dsh-tool-workflow",
+        "enabled": true,
+        "fiberState": 2
+      }
+    ]
+  },
+  {
+    "id": "mini-ptc",
+    "name": "Mini PTC",
+    "description": "Single-entry run_code with grouped runtime help() discovery and typed SDK declarations.",
+    "isDefault": false,
+    "rows": [
+      {
+        "entryId": "persona",
+        "moduleName": "@deepseek-ai/dsh-persona",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "agent-instructions",
+        "moduleName": "@deepseek-ai/dsh-agent-instructions",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "time-context",
+        "moduleName": "@deepseek-ai/dsh-time-context",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-bash",
+        "moduleName": "@deepseek-ai/dsh-tool-bash",
+        "enabled": false,
+        "condition": "process.platform === 'win32'"
+      },
+      {
+        "entryId": "tool-pwsh",
+        "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+        "enabled": true,
+        "condition": "process.platform !== 'win32'",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs",
+        "moduleName": "@deepseek-ai/dsh-tool-fs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-fs-search",
+        "moduleName": "@deepseek-ai/dsh-tool-fs-search",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-jobs",
+        "moduleName": "@deepseek-ai/dsh-tool-jobs",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-schedule",
+        "moduleName": "@deepseek-ai/dsh-tool-schedule",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "skill-filesystem",
+        "moduleName": "@deepseek-ai/dsh-skill-filesystem",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-skill",
+        "moduleName": "@deepseek-ai/dsh-tool-skill",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-goal",
+        "moduleName": "@deepseek-ai/dsh-command-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-goal",
+        "moduleName": "@deepseek-ai/dsh-tool-goal",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-ask-user",
+        "moduleName": "@deepseek-ai/dsh-tool-ask-user",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-todo",
+        "moduleName": "@deepseek-ai/dsh-tool-todo",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-web",
+        "moduleName": "@deepseek-ai/dsh-tool-web",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "mini-ptc",
+        "moduleName": "@oh-my-dsh/mini-ptc",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "present",
+        "moduleName": "@deepseek-ai/dsh-tool-present",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-document",
+        "moduleName": "@deepseek-ai/dsh-tool-document",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-manager",
+        "moduleName": "@deepseek-ai/dsh-plugin-manager/tools",
+        "enabled": true,
+        "condition": "!ctx.get('profileContext')",
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-plugin-market",
+        "moduleName": "@deepseek-ai/dsh-plugin-market/tools",
+        "enabled": false
+      },
+      {
+        "entryId": "plan-mode",
+        "moduleName": "@deepseek-ai/dsh-plan-mode",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "compaction-basic",
+        "moduleName": "@deepseek-ai/dsh-compaction-basic",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "command-compact",
+        "moduleName": "@deepseek-ai/dsh-command-compact",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-result-pruner",
+        "moduleName": "@deepseek-ai/dsh-compaction-tool-result-pruner",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-control",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent-control",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "tool-subagent-fork",
+        "moduleName": "@deepseek-ai/dsh-tool-subagent",
+        "enabled": true,
+        "fiberState": 2
+      },
+      {
+        "entryId": "workflow-ptc",
+        "moduleName": "@deepseek-ai/dsh-workflow-ptc",
+        "enabled": false
+      },
+      {
+        "entryId": "tool-workflow",
+        "moduleName": "@deepseek-ai/dsh-tool-workflow",
+        "enabled": false
+      }
+    ]
+  }
+]

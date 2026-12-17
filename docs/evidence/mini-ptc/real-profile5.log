@@ -1,0 +1,5 @@
+RUNTIME_FORMAT function-body LANGUAGE typescript RETAINS false
+PER_CALL_PROMPT {"hasReturnForm":true,"forbidsReturn":false}
+PER_CALL_RUN {"isError":false,"prefix":"Available host tool groups (call help({ group: \"<name>\" }) for tool descriptions and TypeScript declarations):\n\nfs — Files and search：Inspect, search, or change workspace files whe","hasRead":false}
+PER_CALL_RUN {"isError":false,"prefix":"## fs — Files and search\n\nInspect, search, or change workspace files when the task needs their contents.\n\nInspect relevant context first, search with focused queries, and verify th","hasRead":false}
+PER_CALL_RUN {"isError":false,"prefix":"<path><temp>\\mini-ptc-e2e\\work\\hello.txt</path>\n<type>file</type>\n<content>\n1: hello from mini ptc real profile\n\n(End of file - total 1 lines)\n</content>\n","hasRead":true}

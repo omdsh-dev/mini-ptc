@@ -64,17 +64,14 @@ description: Implement planned behavior and lifecycle in a standalone DSH plugin
      the README and tests.
 4. **Sync package surfaces.** Update the
    [manifest](../../../docs/dsh-plugin-contracts.md#manifest-and-compatibility),
-   [display](../../../docs/dsh-plugin-contracts.md#display-metadata-and-icon),
-   [bundle rows](../../../docs/dsh-plugin-contracts.md#bundle-composition), and
-   [browser contract](../../../docs/dsh-plugin-contracts.md#browser-client-contract)
-   as applicable. For a browser face load
-   [client](../dsh-plugin-client/SKILL.md) and, for product copy,
-   [i18n](../dsh-plugin-i18n/SKILL.md). Document public functions, classes,
-   non-obvious types, fields, and events in JSDoc. Record prerequisites,
-   config/defaults, behavior, errors, disposal, composition, display,
-   verification, distribution, and durable limits in the README, plus
-   model/token/cache effects where applicable. Remove obsolete template teaching
-   text; if `src/LAYOUT.md` reached a derived plugin, remove it before exit.
+   [display](../../../docs/dsh-plugin-contracts.md#display-metadata-and-icon), and
+   [bundle rows](../../../docs/dsh-plugin-contracts.md#bundle-composition) as
+   applicable. Document public functions, classes, non-obvious types, fields,
+   and events in JSDoc. Record prerequisites, config/defaults, behavior,
+   errors, disposal, composition, display, verification, distribution, and
+   durable limits in the README, plus model/token/cache effects where
+   applicable. Remove obsolete template teaching text; keep template
+   `LAYOUT.md` files out of this repository.
 5. **Prove the change.** Run focused tests as you build. Use the
    [evidence contract](../../../docs/dsh-plugin-contracts.md#evidence) for the
    real Loader, behavior, disposal, and risk-specific consumer tests; use the

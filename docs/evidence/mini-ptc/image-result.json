@@ -1,0 +1,36 @@
+{
+  "isError": false,
+  "content": [
+    {
+      "type": "image",
+      "attachment": {
+        "attachmentId": "sha256:4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
+        "mediaType": "image/png",
+        "bytes": 70,
+        "width": 1,
+        "height": 1,
+        "name": "pixel.png"
+      }
+    },
+    {
+      "type": "text",
+      "text": "sha256:4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5\n1\n1\n"
+    },
+    {
+      "type": "text",
+      "text": "File sandbox enforcement is partial on this host."
+    }
+  ],
+  "value": {
+    "logs": [
+      "sha256:4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5\n",
+      "1\n",
+      "1\n"
+    ],
+    "sandbox": {
+      "mode": "workspace-write",
+      "denied": false,
+      "enforcement": "partial"
+    }
+  }
+}

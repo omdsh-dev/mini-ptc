@@ -15,9 +15,7 @@ direct user authority for each action.
    version match the artifact's identity. From a clean checkout on the supported
    Node/pnpm pair, follow
    [build and distribution](../../../docs/dsh-plugin-contracts.md#build-and-distribution)
-   for source, build, and archive checks. If the repository uses patches, verify
-   their clean-install inputs against the
-   [patch layout](../../../patches/LAYOUT.md).
+   for source, build, and archive checks.
 2. **Install in a clean consumer.** Prove a prebuilt channel with the actual
    tarball (local, GitHub Release, or to be published to npm), not the source
    checkout. For an already released npm version, use its exact registry spec or

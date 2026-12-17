@@ -1,7 +1,7 @@
 # Standalone DSH Plugin Contracts
 
 These rules apply to the DSH release pinned in the
-[template manifest](../package.json).
+[package manifest](../package.json).
 
 ## Repository boundary
 
@@ -27,15 +27,14 @@ separate identity.
 ## Manifest and compatibility
 
 - Align `engines.node`, tooling, and CI with the selected DSH release. On
-  retargeting, check published peers, public imports, Loader/Web contracts, and
+  retargeting, check published peers, public imports, Loader contracts, and
   regenerate the lockfile.
 - `engines.dsh` is a SemVer range matched with prereleases included. DSH checks
   it before importing the plugin; if absent it checks all `@deepseek-ai/dsh` and
   `@deepseek-ai/dsh-*` peers against the runtime version. Package-manager peer
   checks still apply. Claim only verified host and peer combinations.
-- Use the `dsh.manifestVersion` in the template. Set `dsh.bundle.patch` for
-  [profile composition](#bundle-composition) and `dsh.client` for a
-  [browser face](#browser-client-contract).
+- Use the package's current `dsh.manifestVersion`. Set `dsh.bundle.patch` for
+  [profile composition](#bundle-composition).
 
 ## Version compatibility and exemptions
 
@@ -63,9 +62,8 @@ scripts.
   shipped declarations resolvable by consumers.
 
 Add only actual inputs. Use published vendor versions matching DSH and review
-the exact release-age exclusions against the lockfile. Use public exports; use
-the [client skill](../.agents/skills/dsh-plugin-client/SKILL.md) for browser
-module-table dependencies rather than bundling another host runtime.
+the exact release-age exclusions against the lockfile. Use public exports and
+keep host modules external rather than bundling another host runtime.
 
 ## Display metadata and icon
 
@@ -86,8 +84,9 @@ icon in the consuming profile.
 ## Scalable repository structure
 
 Keep the Loader entry, schema, runtime, and tests in explicit owners. Split by
-capability as needed; keep browser entries distinct. If a dependency or
-host-source correction is necessary, follow the template’s `patches/LAYOUT.md`.
+capability as needed. If a dependency or host-source correction is necessary,
+re-establish a planned, target-owned patch process before adding it; this
+repository carries no template patch tooling.
 
 ## Lifecycle ownership
 
@@ -120,25 +119,11 @@ snapshots.
   code, use `applyEntryPatches(...).data` and clone inputs when generated IDs
   must not be written back.
 
-## Browser client contract
-
-Declare `dsh.client.platform: web` and export the built ModuleLoader artifact at
-`./client`. Discovery needs a live Host row named by the bare package, even when
-only the browser has behavior. Use the
-[client skill](../.agents/skills/dsh-plugin-client/SKILL.md) for providers,
-module requests, builds, and Web checks; use
-[i18n](../.agents/skills/dsh-plugin-i18n/SKILL.md) for UI copy, not package
-display assets.
-
-Register resources in `apply`, not the lazy factory. When the Host owns the
-config schema, leave the Client without its own `Config` and type the synced
-input as `SyncedConfig` (possibly empty).
-
 ## Evidence
 
 Exercise the real Loader, schema/defaults, observable behavior, and disposal.
 For product-visible behavior, also boot the real consumer and snapshot stable
-output with keyless fixtures. Select conditional profile, client, and artifact
+output with keyless fixtures. Select conditional profile and artifact
 checks with the [test skill](../.agents/skills/dsh-plugin-test/SKILL.md);
 hand-mounted tests and a config dump are not activation evidence.
 
@@ -156,12 +141,11 @@ pnpm pack --dry-run --json
 ```
 
 Lint is the type-aware gate. Check the pack list against `main`, `types`,
-`exports`, and `files`, including declared patch, display, and browser assets.
-Reject secrets, unintended generated files, and bundled Host runtimes. Import
-public Host runtime entries under plain Node; verify `./client` with the
-ModuleLoader and target Web profile.
+`exports`, and `files`, including display assets and the bundle patch. Reject
+secrets, unintended generated files, and bundled Host runtimes. Import public
+Host runtime entries under plain Node.
 
-In a derived repository, scan identity owners for template placeholders, stale
+In this repository, scan identity owners for stale scaffold text, placeholders,
 paths, and credentials; skip generic skill examples and generated output. In a
 Git checkout, run `git diff --check` and inspect `git status --short --branch`.
 Report exact failures or environment limits without weakening the gate.

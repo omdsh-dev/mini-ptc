@@ -1,0 +1,24 @@
+{
+  "before": {
+    "version": "0.4.0",
+    "oldToolNameRun": true,
+    "oldTimeoutMs": true,
+    "oldMaxTimeoutMs": true,
+    "order": 3
+  },
+  "after": {
+    "version": "0.5.0",
+    "oldToolNameRun": false,
+    "oldTimeoutMs": false,
+    "oldMaxTimeoutMs": false,
+    "order": 6,
+    "miniRootRow": true,
+    "description": "Single-entry run_code with grouped runtime help() discovery and"
+  },
+  "runtimeAfterUpgrade": {
+    "nameSetEqual": true,
+    "toolNameLeaks": 0,
+    "groupLeaks": 0,
+    "readOk": true
+  }
+}

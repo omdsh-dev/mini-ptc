@@ -1,0 +1,39 @@
+DEFAULT_PRESET standard
+PRESET_SUMMARY [{"id":"standard","order":1},{"id":"chat","order":2},{"id":"ptc","order":3},{"id":"minimal","order":4},{"id":"cordis","order":5},{"id":"mini-ptc","name":"Mini PTC","description":"Single-entry run_code with grouped runtime help() discovery and typed SDK declarations.","order":6}]
+DIRECT_PTC [ 'run_code' ]
+DIRECT_MINI [ 'run_code' ]
+PTC_SECTIONS [
+  'harness:identity',
+  'deployment:persona-prefix',
+  'tools:ptc-only',
+  'context:file-reference',
+  'tool:pwsh',
+  'tool:read',
+  'tool:write',
+  'tool:edit',
+  'tool:apply_patch',
+  'tool:glob',
+  'tool:grep',
+  'tool:jobs',
+  'tool:web_fetch',
+  'tool:goal',
+  'tool:schedule',
+  'tool:subagent',
+  'tools:sdk',
+  'ui:deliverable-file-references',
+  'harness:source',
+  'app:web-surface'
+]
+MINI_SECTIONS [
+  'harness:identity',
+  'deployment:persona-prefix',
+  'mini-ptc:prompt',
+  'harness:source'
+]
+PTC_NAME_COUNT 30 ["apply_patch","ask_user_question","create_goal","edit","get_goal","glob","grep","job_kill","job_list","job_output","list_agents","list_subagent_models","plugin_manager","present","pwsh","read","read_image","schedule_create","schedule_edit","schedule_list","schedule_view","send_message","skill","subagent","subagent_fork","todo_write","update_goal","wait_agent","web_fetch","write"]
+GROUPS ["fs","shell","web-access","ask","plan","swarm","skill","delivery","other"]
+MINI_NAME_COUNT 30 ["apply_patch","ask_user_question","create_goal","edit","get_goal","glob","grep","job_kill","job_list","job_output","list_agents","list_subagent_models","plugin_manager","present","pwsh","read","read_image","schedule_create","schedule_edit","schedule_list","schedule_view","send_message","skill","subagent","subagent_fork","todo_write","update_goal","wait_agent","web_fetch","write"]
+SET_COMPARISON {"missingInMini":[],"extraInMini":[]}
+LEAK_SECTIONS []
+GROUP_KEY_LEAKS []
+REAL_READ {"isError":false,"hasWelcome":true}

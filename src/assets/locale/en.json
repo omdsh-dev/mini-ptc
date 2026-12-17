@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DSH Plugin Template",
-    "description": "Standalone Cordis plugin template for DeepSeek Harness."
+    "title": "Mini PTC",
+    "description": "Single-entry programmatic tool calling with grouped help() discovery and typed TypeScript declarations."
   }
 }

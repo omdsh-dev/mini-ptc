@@ -1,0 +1,47 @@
+{
+  "observedAt": "2026-12-17",
+  "package": {
+    "name": "@oh-my-dsh/mini-ptc",
+    "version": "0.6.0",
+    "enginesDsh": "<=0.4.0",
+    "enginesNode": "^24.22.3 || >=26.13.1"
+  },
+  "tarball": {
+    "filename": "oh-my-dsh-mini-ptc-0.6.0.tgz",
+    "bytes": 19209,
+    "sha256": "c76da9a8fadb35c38dcd7ac43c811dc333eb9d962800b5d65077d919a70878e4"
+  },
+  "gates": {
+    "node": "v24.22.3",
+    "pnpm": "11.28.5",
+    "frozenInstall": "pass",
+    "fmtCheck": "pass",
+    "lint": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "typecheck": "pass",
+    "tests": {
+      "files": 5,
+      "passed": 28
+    },
+    "build": "pass",
+    "packFiles": 10
+  },
+  "profileSmoke": {
+    "dsh": "0.3.0-rc.1",
+    "install": "pass",
+    "installedVersion": "0.6.0",
+    "boot": "pass",
+    "defaultPreset": true,
+    "helpGroups": 9,
+    "ptcBindings": 30,
+    "miniBindings": 30,
+    "toolNameLeaks": 0,
+    "groupKeyLeaks": 0,
+    "realRead": true
+  },
+  "notVerified": [
+    "DSH 0.4.0 runtime"
+  ]
+}
